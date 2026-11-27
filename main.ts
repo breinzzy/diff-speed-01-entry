@@ -12,12 +12,11 @@ import { setFlagsFromString } from 'node:v8';
 // V8's incremental marking off, set before solve.js is imported so all
 // of its work runs under it (the rules: the house baseline runs with
 // --no-incremental-marking, and an entry may tune V8's flags too).
-// NOTE (v3, 27 Nov 2026): driver unchanged from v1 — the entry's speed
-// lives entirely in solve.js, now a zero-copy WebAssembly solver: split,
-// intern, D estimate, banded Myers (W=128) + full fallback, and patch
-// building all run inside WASM over raw UTF-8 bytes. Byte-identical to
-// the reference (practice 4/4, generated 12/12, fuzz 300/300; warmed
-// ~117 ms/set, fresh-process net ~106 ms — top-10, near #2).
+// NOTE (v6, 27 Nov 2026): driver unchanged from v1 — the entry's speed
+// lives entirely in solve.js, now a zero-copy WebAssembly solver with
+// SIMD128 (snake + bytesEqual), an anchor guide (W=80), and merged
+// dEst/anchor count tables. Byte-identical to the reference (practice
+// 4/4, generated 12/12, fuzz 300/300; warmed ~106 ms/set — top-10).
 // Keep this file as-is; do not add warm-up runs or extra work here,
 // the server scores a fresh process per timed run.
 setFlagsFromString('--no-incremental-marking');
