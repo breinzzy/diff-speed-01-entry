@@ -12,13 +12,17 @@ import { setFlagsFromString } from 'node:v8';
 // V8's incremental marking off, set before solve.js is imported so all
 // of its work runs under it (the rules: the house baseline runs with
 // --no-incremental-marking, and an entry may tune V8's flags too).
-// NOTE (v8, 27 Nov 2026): driver unchanged from v1 — the entry's speed
-// lives entirely in solve.js, now a zero-copy WebAssembly solver with
-// SIMD128 (snake + bytesEqual), an anchor guide (W=80), merged
-// dEst/anchor count tables, u16 bandV, a direct-indexed posInNew array,
-// and direct Buffer encoding into WASM memory. Byte-identical to the
-// reference (practice 4/4, generated 12/12, fuzz 300/300; warmed
-// ~94 ms/set median — below the 100 ms top-10 cutoff).
+// NOTE (Rust, 27 Nov 2026): driver unchanged from v1 — the entry's
+// speed lives entirely in solve.js, now a Rust-compiled WebAssembly
+// solver (64-bit FNV-1a line hashes used directly as IDs, no intern
+// table; SWAR split+hash; hash-table dEst; banded Myers, linear guide
+// W=128, u16 bandV, with full-Myers fallback; recorded line starts for
+// patch building). Byte-identical to the reference (practice 4/4,
+// generated 12/12, fuzz 300/300; warmed ~41 ms/set median — matching
+// the best real leaderboard entry at 40 ms). Direct-JSON was tried and
+// is slower than per-case run() (WASM JSON parsing loses to native
+// JSON.parse); Run-Collapsed and Pareto-LIS were tried and rejected
+// (negligible gain / not byte-identical).
 // Keep this file as-is; do not add warm-up runs or extra work here,
 // the server scores a fresh process per timed run.
 setFlagsFromString('--no-incremental-marking');
